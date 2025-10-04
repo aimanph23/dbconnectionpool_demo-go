@@ -35,9 +35,10 @@ func main() {
 	// Initialize controllers
 	productController := controller.NewProductController(productService, mockAPIService)
 	monitoringController := controller.NewMonitoringController()
+	dashboardController := controller.NewDashboardController()
 
 	// Setup router
-	router := setupRouter(productController, monitoringController)
+	router := setupRouter(productController, monitoringController, dashboardController)
 
 	// Start server
 	port := cfg.Server.Port
@@ -49,13 +50,14 @@ func main() {
 	log.Printf("API Base URL: http://localhost:%s/api", port)
 	log.Printf("Health Check: http://localhost:%s/api/products/health", port)
 	log.Printf("Monitoring: http://localhost:%s/api/monitoring/hikari", port)
+	log.Printf("Dashboard: http://localhost:%s/dashboard/hikari", port)
 
 	if err := router.Run(":" + port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
 
-func setupRouter(productController *controller.ProductController, monitoringController *controller.MonitoringController) *gin.Engine {
+func setupRouter(productController *controller.ProductController, monitoringController *controller.MonitoringController, dashboardController *controller.DashboardController) *gin.Engine {
 	router := gin.Default()
 
 	// CORS middleware
@@ -96,6 +98,12 @@ func setupRouter(productController *controller.ProductController, monitoringCont
 			monitoring.GET("/hikari/status", monitoringController.GetQuickStatus)
 			monitoring.GET("/hikari/stream", monitoringController.StreamHikariMetrics)
 		}
+	}
+
+	// Dashboard routes
+	dashboard := router.Group("/dashboard")
+	{
+		dashboard.GET("/hikari", dashboardController.HikariDashboard)
 	}
 
 	// Root health check
