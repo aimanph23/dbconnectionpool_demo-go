@@ -1,0 +1,237 @@
+### Connection Pool Demo - API Requests
+### Go Version
+
+### Variables
+@baseUrl = http://localhost:8080
+@apiUrl = {{baseUrl}}/api
+
+### ================================
+### HEALTH CHECKS
+### ================================
+
+### Root health check
+GET {{baseUrl}}
+
+### Product API health check
+GET {{apiUrl}}/products/health
+
+### Monitoring API health check
+GET {{apiUrl}}/monitoring/health
+
+### ================================
+### MONITORING ENDPOINTS
+### ================================
+
+### Get quick connection pool status
+GET {{apiUrl}}/monitoring/hikari/status
+
+### Get basic connection pool metrics
+GET {{apiUrl}}/monitoring/hikari
+
+### Get detailed connection pool metrics
+GET {{apiUrl}}/monitoring/hikari/details
+
+### Stream real-time metrics (SSE)
+### Note: This will stream continuously - close manually
+GET {{apiUrl}}/monitoring/hikari/stream
+
+### ================================
+### PRODUCT CRUD OPERATIONS
+### ================================
+
+### Create a new product
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Gaming Mouse",
+  "description": "RGB gaming mouse with 12 buttons",
+  "price": 79.99,
+  "stockQuantity": 100
+}
+
+### Create another product
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "description": "Cherry MX Blue switches, RGB backlight",
+  "price": 149.99,
+  "stockQuantity": 50
+}
+
+### Get all products
+GET {{apiUrl}}/products
+
+### Get product by ID (with mock API delay)
+### ⚠️ Warning: Holds DB connection during mock API call
+GET {{apiUrl}}/products/1
+
+### Get product by ID
+GET {{apiUrl}}/products/2
+
+### ================================
+### MAIN FEATURE: PROCESS PRODUCT
+### ================================
+
+### Process product - Main endpoint that demonstrates:
+### 1. Query database
+### 2. Call external API
+### 3. Update product based on API response
+POST {{apiUrl}}/products/1/process
+
+### Process another product
+POST {{apiUrl}}/products/2/process
+
+### ================================
+### DELETE OPERATIONS
+### ================================
+
+### Delete a product
+DELETE {{apiUrl}}/products/1
+
+### Try to get deleted product (should return 404)
+GET {{apiUrl}}/products/1
+
+### ================================
+### BULK PRODUCT CREATION (For Load Testing)
+### ================================
+
+### Create product 1
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Laptop - Dell XPS 15",
+  "description": "15-inch, Intel i7, 16GB RAM, 512GB SSD",
+  "price": 1499.99,
+  "stockQuantity": 25
+}
+
+### Create product 2
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Monitor - LG UltraWide",
+  "description": "34-inch curved monitor, 3440x1440, 144Hz",
+  "price": 599.99,
+  "stockQuantity": 15
+}
+
+### Create product 3
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Wireless Headphones",
+  "description": "Sony WH-1000XM4, Noise-cancelling",
+  "price": 349.99,
+  "stockQuantity": 40
+}
+
+### Create product 4
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "External SSD",
+  "description": "Samsung T7, 1TB, USB 3.2",
+  "price": 139.99,
+  "stockQuantity": 60
+}
+
+### Create product 5
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Webcam - Logitech C920",
+  "description": "1080p HD video, stereo audio",
+  "price": 79.99,
+  "stockQuantity": 35
+}
+
+### ================================
+### ERROR SCENARIOS
+### ================================
+
+### Try to get non-existent product
+GET {{apiUrl}}/products/999
+
+### Try to process non-existent product
+POST {{apiUrl}}/products/999/process
+
+### Try to delete non-existent product
+DELETE {{apiUrl}}/products/999
+
+### Try to create product with invalid data (missing required fields)
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Invalid Product"
+}
+
+### Try to create product with invalid price (negative)
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Invalid Product",
+  "description": "This should fail",
+  "price": -10.00,
+  "stockQuantity": 10
+}
+
+### ================================
+### LOAD TESTING SCENARIOS
+### ================================
+
+### Scenario 1: Check pool before load
+GET {{apiUrl}}/monitoring/hikari/status
+
+### Scenario 2: Create multiple requests to test connection pooling
+### Run these concurrently in your testing tool
+
+### Concurrent request 1
+GET {{apiUrl}}/products/1
+
+### Concurrent request 2
+GET {{apiUrl}}/products/2
+
+### Concurrent request 3
+GET {{apiUrl}}/products/3
+
+### Concurrent request 4
+GET {{apiUrl}}/products/4
+
+### Concurrent request 5
+GET {{apiUrl}}/products/5
+
+### Scenario 3: Check pool after load
+GET {{apiUrl}}/monitoring/hikari/status
+
+### ================================
+### NOTES
+### ================================
+
+# 1. The main feature endpoint is POST /api/products/:id/process
+#    It demonstrates the full workflow: query DB -> call API -> update DB
+#
+# 2. GET /api/products/:id includes a mock API call with delay
+#    This simulates holding a DB connection during external API calls
+#
+# 3. Use monitoring endpoints to observe connection pool behavior
+#    under different load scenarios
+#
+# 4. The external API delay can be configured in application.properties
+#    Default is 1 second (EXTERNAL_DELAY_API_DELAY_SECONDS=1)
+#
+# 5. Connection pool settings:
+#    - Max Open Connections: 10 (DB_MAX_OPEN_CONNS)
+#    - Max Idle Connections: 5 (DB_MAX_IDLE_CONNS)
+#    - Connection Max Lifetime: 30m (DB_CONN_MAX_LIFETIME)
+#    - Connection Max Idle Time: 10m (DB_CONN_MAX_IDLE_TIME)
+
